@@ -782,7 +782,7 @@ do_forgejo_runner_install() {
     docker run --rm \
         -v "${FORGEJO_RUNNER_DIR}:/data" \
         "${FORGEJO_RUNNER_IMAGE}" \
-        act_runner register \
+        register \
         --no-interactive \
         --instance "${forgejo_url}" \
         --token "${runner_token}" \
@@ -802,7 +802,7 @@ do_forgejo_runner_install() {
         -v /var/run/docker.sock:/var/run/docker.sock \
         -v "${FORGEJO_RUNNER_DIR}:/data" \
         "${FORGEJO_RUNNER_IMAGE}" \
-        act_runner daemon
+        daemon
 
     log_ok "Forgejo Runner started."
     echo ""
