@@ -20,7 +20,7 @@ DOCKER_NETWORK="d3v-net"
 
 FORGEJO_RUNNER_DIR="/opt/forgejo-runner"
 FORGEJO_RUNNER_CONTAINER="forgejo-runner"
-FORGEJO_RUNNER_IMAGE="code.forgejo.org/forgejo/runner:latest"
+FORGEJO_RUNNER_IMAGE="code.forgejo.org/forgejo/runner:3"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
