@@ -778,6 +778,19 @@ do_forgejo_runner_install() {
 
     mkdir -p "$FORGEJO_RUNNER_DIR"
 
+    # Ensure swap exists for low-RAM VPS (Docker image builds need ~2GB memory)
+    if [ ! -f /swapfile ]; then
+        log_step "Creating 2GB swapfile for build memory..."
+        fallocate -l 2G /swapfile
+        chmod 600 /swapfile
+        mkswap /swapfile > /dev/null
+        swapon /swapfile
+        echo '/swapfile none swap sw 0 0' >> /etc/fstab
+        log_ok "Swapfile created and enabled (persistent across reboots)."
+    else
+        log_ok "Swapfile already exists, skipping."
+    fi
+
     # gitea/act_runner auto-registers on first start via env vars, then starts daemon
     log_step "Starting Forgejo Runner (auto-register on first boot)..."
     docker run -d \
