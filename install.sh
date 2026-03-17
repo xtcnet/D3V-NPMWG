@@ -10,7 +10,7 @@ set -e
 INSTALL_DIR="/opt/d3v-npmwg"
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.yml"
 CONTAINER_NAME="d3v-npmwg"
-IMAGE_NAME="ghcr.io/xtcnet/d3v-npmwg:latest"
+IMAGE_NAME="src.d3v.ac/xtcnet/d3v-server:latest"
 
 FORGEJO_INSTALL_DIR="/opt/forgejo"
 FORGEJO_COMPOSE_FILE="${FORGEJO_INSTALL_DIR}/docker-compose.yml"

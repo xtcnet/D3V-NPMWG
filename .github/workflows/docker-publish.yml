@@ -18,7 +18,7 @@ on:
       - '.github/workflows/docker-publish.yml'
 
 env:
-  REGISTRY: ghcr.io
+  REGISTRY: src.d3v.ac
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
@@ -59,7 +59,7 @@ jobs:
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.FORGEJO_TOKEN }}
 
       - name: Extract Docker metadata
         id: meta
