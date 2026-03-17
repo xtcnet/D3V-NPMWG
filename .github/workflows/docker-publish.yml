@@ -45,9 +45,17 @@ jobs:
           node-version: 20
 
       - name: Install Frontend Dependencies & Build
-        env:
-          NODE_OPTIONS: "--max-old-space-size=768"
         run: |
+          total_ram_mb=$(awk '/MemTotal/ { printf "%d", $2/1024 }' /proc/meminfo)
+          if [ "$total_ram_mb" -lt 2048 ]; then
+            node_mem=768
+          elif [ "$total_ram_mb" -lt 4096 ]; then
+            node_mem=1536
+          else
+            node_mem=3072
+          fi
+          echo "RAM: ${total_ram_mb}MB — setting Node.js max to ${node_mem}MB"
+          export NODE_OPTIONS="--max-old-space-size=${node_mem}"
           cd frontend
           yarn install --frozen-lockfile
           yarn locale-compile
