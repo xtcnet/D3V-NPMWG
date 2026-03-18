@@ -752,6 +752,9 @@ do_forgejo_update() {
 do_forgejo_runner_install() {
     require_root
 
+    install_deps
+    echo ""
+
     if docker ps -a --format '{{.Names}}' | grep -q "^${FORGEJO_RUNNER_CONTAINER}$"; then
         log_warn "Forgejo Runner is already installed."
         return
