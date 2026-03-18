@@ -5,6 +5,7 @@ import { global as logger } from "../logger.js";
 import * as wgHelpers from "../lib/wg-helpers.js";
 import internalWireguardFs from "./wireguard-fs.js";
 import internalAuditLog from "./audit-log.js";
+import { encrypt, decrypt } from "../lib/crypto.js";
 
 const execAsync = promisify(exec);
 
@@ -34,7 +35,7 @@ const internalWireguard = {
 			// Seed a default config if it doesn't exist
 			const insertData = {
 				name: "wg0",
-				private_key: privateKey,
+				private_key: encrypt(privateKey),
 				public_key: publicKey,
 				listen_port: 51820,
 				ipv4_cidr: "10.0.0.1/24",
@@ -120,7 +121,7 @@ const internalWireguard = {
 			const serverAddress = `${parsed.firstHost}/${parsed.prefix}`;
 
 			let configContent = wgHelpers.generateServerInterface({
-				privateKey: iface.private_key,
+				privateKey: decrypt(iface.private_key),
 				address: serverAddress,
 				listenPort: iface.listen_port,
 				mtu: iface.mtu,
@@ -134,7 +135,7 @@ const internalWireguard = {
 			for (const client of ifaceClients) {
 				configContent += "\n\n" + wgHelpers.generateServerPeer({
 					publicKey: client.public_key,
-					preSharedKey: client.pre_shared_key,
+					preSharedKey: decrypt(client.pre_shared_key),
 					allowedIps: `${client.ipv4_address}/32`,
 				});
 			}
@@ -317,9 +318,9 @@ const internalWireguard = {
 			name: data.name || "Unnamed Client",
 			enabled: true,
 			ipv4_address: ipv4Address,
-			private_key: privateKey,
+			private_key: encrypt(privateKey),
 			public_key: publicKey,
-			pre_shared_key: preSharedKey,
+			pre_shared_key: encrypt(preSharedKey),
 			allowed_ips: data.allowed_ips || WG_DEFAULT_ALLOWED_IPS,
 			persistent_keepalive: data.persistent_keepalive || WG_DEFAULT_PERSISTENT_KEEPALIVE,
 			expires_at: data.expires_at || null,
@@ -426,12 +427,12 @@ const internalWireguard = {
 		const endpoint = `${iface.host || "YOUR_SERVER_IP"}:${iface.listen_port}`;
 
 		return wgHelpers.generateClientConfig({
-			clientPrivateKey: client.private_key,
+			clientPrivateKey: decrypt(client.private_key),
 			clientAddress: `${client.ipv4_address}/32`,
 			dns: iface.dns,
 			mtu: iface.mtu,
 			serverPublicKey: iface.public_key,
-			preSharedKey: client.pre_shared_key,
+			preSharedKey: decrypt(client.pre_shared_key),
 			allowedIps: client.allowed_ips,
 			persistentKeepalive: client.persistent_keepalive,
 			endpoint: endpoint,
@@ -475,7 +476,7 @@ const internalWireguard = {
 
 		const insertData = {
 			name,
-			private_key: privateKey,
+			private_key: encrypt(privateKey),
 			public_key: publicKey,
 			listen_port,
 			ipv4_cidr,

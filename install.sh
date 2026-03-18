@@ -210,6 +210,8 @@ $(echo -e "$custom_ports_block" | sed '/^$/d')    volumes:
       - ./data:/data
       - ./letsencrypt:/etc/letsencrypt
       - ./wireguard:/etc/wireguard
+    env_file:
+      - .env
     environment:
       WG_HOST: "${host}"
 ${network_block}
@@ -304,6 +306,19 @@ do_install() {
     # --- Write docker-compose.yml ---
     generate_docker_compose "$wg_host"
 
+    # --- Generate DB encryption key if not already present ---
+    local env_file="${INSTALL_DIR}/.env"
+    if [ ! -f "$env_file" ] || ! grep -q "DB_ENCRYPTION_KEY" "$env_file" 2>/dev/null; then
+        log_step "Generating DB_ENCRYPTION_KEY for WireGuard key encryption..."
+        local enc_key
+        enc_key=$(openssl rand -hex 32)
+        echo "DB_ENCRYPTION_KEY=${enc_key}" >> "$env_file"
+        chmod 600 "$env_file"
+        log_ok "DB_ENCRYPTION_KEY generated and saved to ${env_file}"
+        log_warn "IMPORTANT: Back up ${env_file} — losing this key means WireGuard keys cannot be decrypted!"
+    else
+        log_ok "DB_ENCRYPTION_KEY already exists in ${env_file}."
+    fi
     # --- Pull & Start ---
     log_step "Pulling Docker image (this may take a few minutes)..."
     local dc
