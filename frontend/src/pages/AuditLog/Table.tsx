@@ -155,7 +155,7 @@ export default function Table({ data, isFetching, onSelectItem, globalFilter }: 
 							onClick={() => tableInstance.previousPage()}
 							disabled={!tableInstance.getCanPreviousPage()}
 						>
-							‹ <T id="action.previous" defaultMessage="Trước" />
+							‹ Trước
 						</button>
 						<span className="btn btn-sm disabled text-muted px-2">
 							{pageIndex + 1} / {pageCount}
@@ -166,7 +166,7 @@ export default function Table({ data, isFetching, onSelectItem, globalFilter }: 
 							onClick={() => tableInstance.nextPage()}
 							disabled={!tableInstance.getCanNextPage()}
 						>
-							<T id="action.next" defaultMessage="Tiếp" /> ›
+							Tiếp ›
 						</button>
 					</div>
 
