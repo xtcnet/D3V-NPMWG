@@ -317,7 +317,7 @@ const Dashboard = () => {
 					</div>
 				</div>
 				<div className="row row-cards">
-					<div className="col-12 col-xl-7">
+					<div className="col-12">
 						<div className="card">
 							<div className="card-header">
 								<h3 className="card-title">
@@ -374,7 +374,7 @@ const Dashboard = () => {
 							</div>
 						</div>
 					</div>
-					<div className="col-12 col-xl-5">
+					<div className="col-12">
 						<div className="card">
 							<div className="card-header">
 								<h3 className="card-title">
@@ -394,7 +394,7 @@ const Dashboard = () => {
 									</thead>
 									<tbody>
 										{systemResources?.processes?.length ? (
-											systemResources.processes.map((process) => (
+											systemResources.processes.slice(0, 10).map((process) => (
 												<tr key={`${process.containerName}-${process.pidHost}-${process.command}`}>
 													<td>
 														<div className="fw-bold text-truncate" title={process.command}>
