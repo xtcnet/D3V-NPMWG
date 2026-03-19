@@ -24,7 +24,7 @@ BLOG_DEPLOY_PUBLIC_KEY="${BLOG_DEPLOY_KEY_DIR}/id_ed25519.pub"
 FORGEJO_INSTALL_DIR="/opt/forgejo"
 FORGEJO_COMPOSE_FILE="${FORGEJO_INSTALL_DIR}/docker-compose.yml"
 FORGEJO_CONTAINER_NAME="forgejo"
-FORGEJO_IMAGE="codeberg.org/forgejo/forgejo:9"
+FORGEJO_IMAGE="codeberg.org/forgejo/forgejo:14"
 DOCKER_NETWORK="d3v-net"
 
 FORGEJO_RUNNER_DIR="/opt/forgejo-runner"
