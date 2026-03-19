@@ -6,7 +6,6 @@ import {
 	IconCpu,
 	IconDisc,
 	IconListDetails,
-	IconMicrochip,
 	IconNetwork,
 	IconServer,
 	IconFolder
@@ -399,7 +398,7 @@ const Dashboard = () => {
 												<tr key={`${process.containerName}-${process.pidHost}-${process.command}`}>
 													<td>
 														<div className="fw-bold text-truncate" title={process.command}>
-															<IconMicrochip size={14} className="me-1 text-muted" />
+															<IconCpu size={14} className="me-1 text-muted" />
 															{process.command}
 														</div>
 														<div className="text-muted small">{process.user || "-"}</div>
