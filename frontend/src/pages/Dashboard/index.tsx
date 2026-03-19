@@ -75,14 +75,11 @@ function getFriendlyProcessLabel(command: string, serviceName: string): string {
 	const normalizedService = (serviceName || "").toLowerCase();
 
 	if (normalizedService === "gateway") {
-		if (normalizedCommand.includes("node") && normalizedCommand.includes("index.js")) {
+		if (normalizedCommand.includes("node")) {
 			return "Gateway Backend (Node.js)";
 		}
-		if (normalizedCommand.includes("nginx: master process")) {
-			return "Gateway Nginx Master";
-		}
-		if (normalizedCommand.includes("nginx: worker process")) {
-			return "Gateway Nginx Worker";
+		if (normalizedCommand.includes("nginx")) {
+			return "Gateway Nginx";
 		}
 	}
 
@@ -437,8 +434,8 @@ const Dashboard = () => {
 															<IconCpu size={14} className="me-1 text-muted" />
 															{getFriendlyProcessLabel(process.command, process.serviceName)}
 														</div>
-														<div className="text-muted small text-truncate" title={process.command}>
-															{process.command}
+														<div className="text-muted small">
+															User: {process.user || "-"}
 														</div>
 													</td>
 													<td>

@@ -34,6 +34,22 @@ function parseProcessKilobytes(value) {
 	return numericValue * 1024;
 }
 
+function sanitizeProcessCommand(command, fallbackName = "process") {
+	const rawCommand = `${command || ""}`.trim();
+	if (!rawCommand) {
+		return fallbackName;
+	}
+
+	if (rawCommand.startsWith('"')) {
+		const closingQuote = rawCommand.indexOf('"', 1);
+		if (closingQuote > 1) {
+			return rawCommand.slice(1, closingQuote);
+		}
+	}
+
+	return rawCommand.split(/\s+/)[0] || fallbackName;
+}
+
 function getActiveNetworkStats(networkStats = []) {
 	return networkStats.find((entry) => entry.operstate === "up" && entry.iface !== "lo") || networkStats[0] || {};
 }
@@ -78,7 +94,7 @@ async function getProcessFallback() {
 		.map((process) => ({
 			containerName: "gateway-context",
 			serviceName: "Gateway Context",
-			command: process.command || process.name,
+			command: sanitizeProcessCommand(process.command || process.name, process.name),
 			user: process.user,
 			pidHost: `${process.pid}`,
 			state: process.state,
@@ -157,7 +173,7 @@ async function getContainerResources() {
 				(processesById.get(container.id) || []).map((process) => ({
 					containerName: container.name,
 					serviceName: KNOWN_SERVICE_NAMES.get(container.name) || container.name,
-					command: process.command,
+					command: sanitizeProcessCommand(process.command, process.command),
 					user: process.user,
 					pidHost: process.pidHost,
 					state: process.stat,
