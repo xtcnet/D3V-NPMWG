@@ -121,6 +121,10 @@ backup_forgejo() {
 	cp "$COMPOSE_FILE" "${backup_path}/docker-compose.yml"
 
 	if [ -d "${FORGEJO_DIR}/data" ]; then
+		log_step "Stopping Forgejo for a consistent backup"
+		( cd "$FORGEJO_DIR" && $COMPOSE_CMD stop ) >/dev/null
+		log_ok "Forgejo stopped."
+
 		tar -czf "${backup_path}/data.tgz" -C "$FORGEJO_DIR" data
 		log_ok "Data backup created: ${backup_path}/data.tgz"
 	else
