@@ -3,7 +3,7 @@ set -eu
 
 THEME_DIR="themes/LoveIt"
 THEME_REPO="https://github.com/dillonzq/LoveIt.git"
-THEME_REF="${LOVEIT_REF:-master}"
+THEME_REF="${LOVEIT_REF:-v0.3.1}"
 
 mkdir -p themes
 
