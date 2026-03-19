@@ -3,24 +3,32 @@ name: Create Blog Post
 on:
   workflow_dispatch:
     inputs:
-      title:
-        description: "Post title"
+      title_vi:
+        description: "Vietnamese post title"
+        required: true
+        type: string
+      title_en:
+        description: "English post title"
         required: true
         type: string
       slug:
         description: "URL slug, for example my-new-post"
         required: true
         type: string
-      summary:
-        description: "Short summary"
+      summary_vi:
+        description: "Vietnamese summary"
+        required: false
+        type: string
+      summary_en:
+        description: "English summary"
         required: false
         type: string
       tags:
-        description: "Comma-separated tags"
+        description: "Comma-separated tags used for both languages"
         required: false
         type: string
       categories:
-        description: "Comma-separated categories"
+        description: "Comma-separated categories used for both languages"
         required: false
         type: string
       draft:
@@ -40,11 +48,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate post file
+      - name: Generate bilingual post files
         env:
-          INPUT_TITLE: ${{ inputs.title }}
+          INPUT_TITLE_VI: ${{ inputs.title_vi }}
+          INPUT_TITLE_EN: ${{ inputs.title_en }}
           INPUT_SLUG: ${{ inputs.slug }}
-          INPUT_SUMMARY: ${{ inputs.summary }}
+          INPUT_SUMMARY_VI: ${{ inputs.summary_vi }}
+          INPUT_SUMMARY_EN: ${{ inputs.summary_en }}
           INPUT_TAGS: ${{ inputs.tags }}
           INPUT_CATEGORIES: ${{ inputs.categories }}
           INPUT_DRAFT: ${{ inputs.draft }}
@@ -60,57 +70,72 @@ jobs:
                   return []
               return [item.strip() for item in value.split(",") if item.strip()]
 
-          title = os.environ["INPUT_TITLE"].strip()
-          slug = os.environ["INPUT_SLUG"].strip().lower()
-          summary = os.environ.get("INPUT_SUMMARY", "").strip()
-          draft = os.environ.get("INPUT_DRAFT", "true").strip().lower() == "true"
-          tags = split_csv(os.environ.get("INPUT_TAGS", ""))
-          categories = split_csv(os.environ.get("INPUT_CATEGORIES", ""))
-
-          if not title:
-              raise SystemExit("Title is required")
-          if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
-              raise SystemExit("Slug must use lowercase letters, numbers, and hyphens only")
-
-          content_dir = Path("content/posts")
-          content_dir.mkdir(parents=True, exist_ok=True)
-          target = content_dir / f"{slug}.md"
-          if target.exists():
-              raise SystemExit(f"Post already exists: {target}")
-
-          now = datetime.now(timezone.utc).astimezone().replace(microsecond=0).isoformat()
-
           def format_array(values):
               if not values:
                   return "[]"
               return "[{}]".format(", ".join(f'\"{value}\"' for value in values))
 
-          escaped_title = title.replace('"', '\\"')
-          escaped_summary = summary.replace('"', '\\"')
+          def escape_toml(value: str):
+              return value.replace("\\", "\\\\").replace('"', '\\"')
 
-          body = f"""++++
-title = \"{escaped_title}\"
-date = {now}
-draft = {\"true\" if draft else \"false\"}
-slug = \"{slug}\"
-summary = \"{escaped_summary}\"
-tags = {format_array(tags)}
-categories = {format_array(categories)}
-++++
+          def build_post(title: str, summary: str, slug: str, draft: bool, tags, categories, body: str, now: str):
+              lines = [
+                  "+++",
+                  f'title = "{escape_toml(title)}"',
+                  f"date = {now}",
+                  f"draft = {str(draft).lower()}",
+                  f'slug = "{slug}"',
+                  f'summary = "{escape_toml(summary)}"',
+                  f"tags = {format_array(tags)}",
+                  f"categories = {format_array(categories)}",
+                  "+++",
+                  "",
+                  body,
+                  "",
+              ]
+              return "\n".join(lines)
 
-Write your post here.
-"""
+          title_vi = os.environ["INPUT_TITLE_VI"].strip()
+          title_en = os.environ["INPUT_TITLE_EN"].strip()
+          slug = os.environ["INPUT_SLUG"].strip().lower()
+          summary_vi = os.environ.get("INPUT_SUMMARY_VI", "").strip()
+          summary_en = os.environ.get("INPUT_SUMMARY_EN", "").strip()
+          draft = os.environ.get("INPUT_DRAFT", "true").strip().lower() == "true"
+          tags = split_csv(os.environ.get("INPUT_TAGS", ""))
+          categories = split_csv(os.environ.get("INPUT_CATEGORIES", ""))
 
-          target.write_text(body, encoding="utf-8")
-          print(target)
+          if not title_vi:
+              raise SystemExit("Vietnamese title is required")
+          if not title_en:
+              raise SystemExit("English title is required")
+          if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+              raise SystemExit("Slug must use lowercase letters, numbers, and hyphens only")
+
+          content_dir = Path("content/posts")
+          content_dir.mkdir(parents=True, exist_ok=True)
+          target_vi = content_dir / f"{slug}.vi.md"
+          target_en = content_dir / f"{slug}.en.md"
+          for target in (target_vi, target_en):
+              if target.exists():
+                  raise SystemExit(f"Post already exists: {target}")
+
+          now = datetime.now(timezone.utc).astimezone().replace(microsecond=0).isoformat()
+
+          body_vi = "Viet noi dung bai viet tieng Viet tai day."
+          body_en = "Write the English version of the post here."
+
+          target_vi.write_text(build_post(title_vi, summary_vi, slug, draft, tags, categories, body_vi, now), encoding="utf-8")
+          target_en.write_text(build_post(title_en, summary_en, slug, draft, tags, categories, body_en, now), encoding="utf-8")
+          print(target_vi)
+          print(target_en)
           PY
 
-      - name: Commit new post
+      - name: Commit new post pair
         env:
           POST_SLUG: ${{ inputs.slug }}
         run: |
           git config user.name "forgejo-actions"
           git config user.email "forgejo-actions@localhost"
-          git add "content/posts/${POST_SLUG}.md"
-          git commit -m "Create post: ${POST_SLUG}"
+          git add "content/posts/${POST_SLUG}.vi.md" "content/posts/${POST_SLUG}.en.md"
+          git commit -m "Create bilingual post: ${POST_SLUG}"
           git push

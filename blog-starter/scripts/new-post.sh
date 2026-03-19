@@ -7,5 +7,7 @@ if [ "${1:-}" = "" ]; then
 fi
 
 slug="$1"
-hugo new "posts/${slug}.md"
-echo "Created content/posts/${slug}.md"
+hugo new "posts/${slug}.vi.md"
+hugo new "posts/${slug}.en.md"
+echo "Created content/posts/${slug}.vi.md"
+echo "Created content/posts/${slug}.en.md"

@@ -1,35 +1,157 @@
-baseURL = "https://blog.example.com/"
-languageCode = "en-us"
-title = "D3V Blog"
+baseURL = "https://blog.d3v.ac/"
 theme = "LoveIt"
-defaultContentLanguage = "en"
+title = "🥷 D3V Blog"
+defaultContentLanguage = "vi"
 enableRobotsTXT = true
+enableGitInfo = true
+enableEmoji = true
+hasCJKLanguage = false
+
+[pagination]
+  pagerSize = 10
 
 [permalinks]
-posts = "/posts/:slug/"
+  posts = "/posts/:slug/"
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
 
 [params]
-defaultTheme = "auto"
-dateFormat = "2006-01-02"
-description = "Notes, updates, and guides."
+  defaultTheme = "auto"
+  gitRepo = "https://src.d3v.ac/d3v/d3vblog"
+  dateFormat = "2006-01-02"
+  title = "🥷 D3V Blog"
+  images = ["/images/avatar.jpg"]
 
-[params.author]
-name = "D3V Team"
+  [params.app]
+    svgFavicon = "/images/avatar.jpg"
+
+  [params.author]
+    name = "D3V"
+    link = "https://src.d3v.ac/d3v"
+
+  [params.header]
+    desktopMode = "fixed"
+    mobileMode = "auto"
+    [params.header.title]
+      logo = ""
+      name = "🥷 D3V Blog"
+      pre = ""
+      post = ""
+      typeit = false
+
+  [params.page]
+    hiddenFromHomePage = false
+    hiddenFromSearch = false
+    [params.page.share]
+      enable = true
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+  page = ["HTML"]
+  section = ["HTML", "RSS"]
+  taxonomy = ["HTML", "RSS"]
+  term = ["HTML", "RSS"]
 
 [markup]
-[markup.goldmark]
-[markup.goldmark.renderer]
-unsafe = true
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
 
-[menu]
-[[menu.main]]
-identifier = "posts"
-name = "Posts"
-url = "/posts/"
-weight = 1
+[languages]
+  [languages.vi]
+    weight = 1
+    languageCode = "vi-VN"
+    languageName = "Tiếng Việt"
+    title = "🥷 D3V Blog"
+    [languages.vi.menu]
+      [[languages.vi.menu.main]]
+        weight = 1
+        identifier = "posts"
+        name = "Bài viết"
+        url = "/posts/"
+        title = ""
+      [[languages.vi.menu.main]]
+        weight = 2
+        identifier = "tags"
+        name = "Tags"
+        url = "/tags/"
+        title = ""
+      [[languages.vi.menu.main]]
+        weight = 3
+        identifier = "about"
+        name = "Giới thiệu"
+        url = "/about/"
+        title = ""
+      [[languages.vi.menu.main]]
+        weight = 4
+        identifier = "github"
+        pre = "<i class='fab fa-git-alt' aria-hidden='true'></i>"
+        name = "Git"
+        url = "https://src.d3v.ac/d3v"
+        title = "D3V on Forgejo"
+    [languages.vi.params]
+      description = "D3V Blog chia sẻ ghi chú, dự án và góc nhìn từ một ốc đảo nhỏ giữa sa mạc số."
+      [languages.vi.params.home]
+        rss = 10
+        [languages.vi.params.home.profile]
+          enable = true
+          gravatarEmail = ""
+          avatarURL = "/images/avatar.jpg"
+          title = "🥷 D3V Blog"
+          subtitle = "Ốc đảo nhỏ giữa sa mạc số !"
+          typeit = true
+          social = false
+          disclaimer = ""
+        [languages.vi.params.home.posts]
+          enable = true
+          paginate = 6
 
-[[menu.main]]
-identifier = "about"
-name = "About"
-url = "/about/"
-weight = 2
+  [languages.en]
+    weight = 2
+    languageCode = "en-US"
+    languageName = "English"
+    title = "🥷 D3V Blog"
+    [languages.en.menu]
+      [[languages.en.menu.main]]
+        weight = 1
+        identifier = "posts"
+        name = "Posts"
+        url = "/posts/"
+        title = ""
+      [[languages.en.menu.main]]
+        weight = 2
+        identifier = "tags"
+        name = "Tags"
+        url = "/tags/"
+        title = ""
+      [[languages.en.menu.main]]
+        weight = 3
+        identifier = "about"
+        name = "About"
+        url = "/about/"
+        title = ""
+      [[languages.en.menu.main]]
+        weight = 4
+        identifier = "github"
+        pre = "<i class='fab fa-git-alt' aria-hidden='true'></i>"
+        name = "Git"
+        url = "https://src.d3v.ac/d3v"
+        title = "D3V on Forgejo"
+    [languages.en.params]
+      description = "D3V Blog shares notes, projects, and signals from a small oasis in the digital desert."
+      [languages.en.params.home]
+        rss = 10
+        [languages.en.params.home.profile]
+          enable = true
+          gravatarEmail = ""
+          avatarURL = "/images/avatar.jpg"
+          title = "🥷 D3V Blog"
+          subtitle = "A small oasis in the digital desert!"
+          typeit = true
+          social = false
+          disclaimer = ""
+        [languages.en.params.home.posts]
+          enable = true
+          paginate = 6
