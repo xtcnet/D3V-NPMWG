@@ -1,8 +1,12 @@
 import {
 	IconArrowsCross,
+	IconAlertTriangle,
 	IconBolt,
 	IconBoltOff,
+	IconCpu,
 	IconDisc,
+	IconListDetails,
+	IconMicrochip,
 	IconNetwork,
 	IconServer,
 	IconFolder
@@ -11,7 +15,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getWgDashboardStats } from "src/api/backend/wireguard";
 import { HasPermission } from "src/components";
-import { useHostReport } from "src/hooks";
+import { useHostReport, useSystemResources } from "src/hooks";
 import { T } from "src/locale";
 import {
 	DEAD_HOSTS,
@@ -35,8 +39,41 @@ function formatBytes(bytes: number | null, unit?: string): string {
 	return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 }
 
+function formatPercent(value?: number | null): string {
+	if (typeof value !== "number" || Number.isNaN(value)) {
+		return "0%";
+	}
+	return `${value.toFixed(1)}%`;
+}
+
+function formatDateTime(value?: string | null): string {
+	if (!value) {
+		return "-";
+	}
+	const parsedDate = new Date(value);
+	if (Number.isNaN(parsedDate.getTime())) {
+		return value;
+	}
+	return parsedDate.toLocaleString();
+}
+
+function getStateBadgeClass(state?: string): string {
+	switch ((state || "").toLowerCase()) {
+		case "running":
+			return "bg-green-lt text-green";
+		case "paused":
+			return "bg-yellow-lt text-yellow";
+		case "exited":
+		case "dead":
+			return "bg-red-lt text-red";
+		default:
+			return "bg-secondary-lt text-secondary";
+	}
+}
+
 const Dashboard = () => {
 	const { data: hostReport } = useHostReport();
+	const { data: systemResources } = useSystemResources();
 	const navigate = useNavigate();
 
 	const { data: wgStats } = useQuery({
@@ -209,6 +246,182 @@ const Dashboard = () => {
 									</div>
 								</div>
 							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div className="mt-4 mb-4">
+				<h3 className="mb-3">
+					<IconCpu className="me-2 text-muted" size={24} />
+					Server Resource Overview
+				</h3>
+				{systemResources?.warnings?.length ? (
+					<div className="alert alert-warning" role="alert">
+						<div className="d-flex">
+							<div>
+								<IconAlertTriangle size={18} className="me-2" />
+							</div>
+							<div>
+								<div className="fw-bold">Resource collection note</div>
+								<div>{systemResources.warnings.join(" ")}</div>
+								{!systemResources.dockerAvailable ? (
+									<div className="small text-muted mt-1">
+										Run `Gateway -&gt; Update Gateway` after upgrading `install.sh` so the dashboard can read Docker-backed service statistics.
+									</div>
+								) : null}
+							</div>
+						</div>
+					</div>
+				) : null}
+				<div className="row row-cards mb-3">
+					<div className="col-sm-6 col-lg-3">
+						<div className="card">
+							<div className="card-body">
+								<div className="subheader">CPU Load</div>
+								<div className="h1 mb-0">{systemResources?.summary.cpu ?? 0}%</div>
+							</div>
+						</div>
+					</div>
+					<div className="col-sm-6 col-lg-3">
+						<div className="card">
+							<div className="card-body">
+								<div className="subheader">Memory</div>
+								<div className="h1 mb-0">{systemResources?.summary.memory ?? 0}%</div>
+								<div className="text-muted small">
+									{formatBytes(systemResources?.summary.memoryActive ?? 0, "GB")} / {formatBytes(systemResources?.summary.memoryTotal ?? 0, "GB")}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div className="col-sm-6 col-lg-3">
+						<div className="card">
+							<div className="card-body">
+								<div className="subheader">Storage</div>
+								<div className="h1 mb-0">{systemResources?.summary.storage ?? 0}%</div>
+								<div className="text-muted small">
+									{formatBytes(systemResources?.summary.storageUsed ?? 0, "GB")} / {formatBytes(systemResources?.summary.storageTotal ?? 0, "GB")}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div className="col-sm-6 col-lg-3">
+						<div className="card">
+							<div className="card-body">
+								<div className="subheader">Network</div>
+								<div className="h1 mb-0">
+									↓ {systemResources?.summary.networkRx ?? 0}
+								</div>
+								<div className="text-muted small">↑ {systemResources?.summary.networkTx ?? 0} Mbps</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div className="row row-cards">
+					<div className="col-12 col-xl-7">
+						<div className="card">
+							<div className="card-header">
+								<h3 className="card-title">
+									<IconServer size={18} className="me-2 text-muted" />
+									Service Resource Usage
+								</h3>
+							</div>
+							<div className="table-responsive">
+								<table className="table table-vcenter card-table">
+									<thead>
+										<tr>
+											<th>Service</th>
+											<th>Status</th>
+											<th>CPU</th>
+											<th>Memory</th>
+											<th>PIDs</th>
+											<th>Network</th>
+											<th>Started</th>
+										</tr>
+									</thead>
+									<tbody>
+										{systemResources?.services?.length ? (
+											systemResources.services.map((service) => (
+												<tr key={service.id}>
+													<td>
+														<div className="fw-bold">{service.serviceName}</div>
+														<div className="text-muted small">{service.name}</div>
+													</td>
+													<td>
+														<span className={`badge ${getStateBadgeClass(service.state)}`}>{service.state}</span>
+													</td>
+													<td>{formatPercent(service.cpuPercent)}</td>
+													<td>
+														<div>{formatBytes(service.memUsage)}</div>
+														<div className="text-muted small">{formatPercent(service.memPercent)}</div>
+													</td>
+													<td>{service.pids}</td>
+													<td>
+														<div>↓ {formatBytes(service.networkRx)}</div>
+														<div className="text-muted small">↑ {formatBytes(service.networkTx)}</div>
+													</td>
+													<td className="text-muted small">{formatDateTime(service.startedAt)}</td>
+												</tr>
+											))
+										) : (
+											<tr>
+												<td colSpan={7} className="text-muted text-center py-4">
+													No service resource data available yet.
+												</td>
+											</tr>
+										)}
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+					<div className="col-12 col-xl-5">
+						<div className="card">
+							<div className="card-header">
+								<h3 className="card-title">
+									<IconListDetails size={18} className="me-2 text-muted" />
+									Top Processes
+								</h3>
+							</div>
+							<div className="table-responsive">
+								<table className="table table-vcenter card-table">
+									<thead>
+										<tr>
+											<th>Process</th>
+											<th>Service</th>
+											<th>RSS</th>
+											<th>PID</th>
+										</tr>
+									</thead>
+									<tbody>
+										{systemResources?.processes?.length ? (
+											systemResources.processes.map((process) => (
+												<tr key={`${process.containerName}-${process.pidHost}-${process.command}`}>
+													<td>
+														<div className="fw-bold text-truncate" title={process.command}>
+															<IconMicrochip size={14} className="me-1 text-muted" />
+															{process.command}
+														</div>
+														<div className="text-muted small">{process.user || "-"}</div>
+													</td>
+													<td>
+														<div>{process.serviceName}</div>
+														<div className="text-muted small">{process.state || "-"}</div>
+													</td>
+													<td>{formatBytes(process.rssBytes)}</td>
+													<td>{process.pidHost}</td>
+												</tr>
+											))
+										) : (
+											<tr>
+												<td colSpan={4} className="text-muted text-center py-4">
+													No process data available yet.
+												</td>
+											</tr>
+										)}
+									</tbody>
+								</table>
+							</div>
 						</div>
 					</div>
 				</div>

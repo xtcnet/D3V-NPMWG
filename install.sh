@@ -219,6 +219,7 @@ $(echo -e "$custom_ports_block" | sed '/^$/d')    volumes:
       - ./data:/data
       - ./letsencrypt:/etc/letsencrypt
       - ./wireguard:/etc/wireguard
+      - /var/run/docker.sock:/var/run/docker.sock
     env_file:
       - .env
     environment:
