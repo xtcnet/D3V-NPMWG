@@ -264,6 +264,37 @@ ensure_docker_network() {
     fi
 }
 
+generate_forgejo_compose() {
+    log_step "Generating Forgejo docker-compose.yml..."
+    cat > "$FORGEJO_COMPOSE_FILE" <<YAML
+services:
+  forgejo:
+    image: ${FORGEJO_IMAGE}
+    container_name: ${FORGEJO_CONTAINER_NAME}
+    restart: unless-stopped
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - FORGEJO__database__DB_TYPE=sqlite3
+      - FORGEJO__server__SSH_PORT=2222
+      - FORGEJO__server__SSH_LISTEN_PORT=22
+      - FORGEJO__server__HTTP_PORT=3000
+    volumes:
+      - ./data:/data
+    ports:
+      - "3000:3000"
+      - "2222:22"
+    networks:
+      - d3v-net
+
+networks:
+  d3v-net:
+    external: true
+    name: ${DOCKER_NETWORK}
+YAML
+    log_ok "docker-compose.yml created."
+}
+
 ensure_blog_deploy_user() {
     log_step "Ensuring blog deploy user '${BLOG_DEPLOY_USER}' exists..."
     if id -u "${BLOG_DEPLOY_USER}" > /dev/null 2>&1; then
@@ -911,34 +942,7 @@ do_forgejo_install() {
     mkdir -p "${FORGEJO_INSTALL_DIR}"
     log_ok "Directory created."
 
-    log_step "Generating Forgejo docker-compose.yml..."
-    cat > "$FORGEJO_COMPOSE_FILE" <<YAML
-services:
-  forgejo:
-    image: ${FORGEJO_IMAGE}
-    container_name: ${FORGEJO_CONTAINER_NAME}
-    restart: unless-stopped
-    environment:
-      - USER_UID=1000
-      - USER_GID=1000
-      - FORGEJO__database__DB_TYPE=sqlite3
-      - FORGEJO__server__SSH_PORT=2222
-      - FORGEJO__server__SSH_LISTEN_PORT=22
-      - FORGEJO__server__HTTP_PORT=3000
-    volumes:
-      - ./data:/data
-    ports:
-      - "3000:3000"
-      - "2222:22"
-    networks:
-      - d3v-net
-
-networks:
-  d3v-net:
-    external: true
-    name: ${DOCKER_NETWORK}
-YAML
-    log_ok "docker-compose.yml created."
+    generate_forgejo_compose
 
     local dc
     dc=$(get_compose_cmd)
@@ -1045,6 +1049,8 @@ do_forgejo_update() {
     local dc
     dc=$(get_compose_cmd)
     cd "$FORGEJO_INSTALL_DIR" || return
+
+    generate_forgejo_compose
 
     log_step "Pulling latest Forgejo image..."
     $dc pull
