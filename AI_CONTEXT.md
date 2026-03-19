@@ -10,7 +10,7 @@ WireGuard management module and some project-specific admin features.
 
 Canonical repository:
 
-- `https://src.d3v.ac/xtcnet/D3V-Server`
+- `https://src.d3v.ac/d3v/D3V-Server`
 
 Treat that repository as the source of truth for this project.
 If another upstream is mentioned, assume it is a historical ancestor or reference,

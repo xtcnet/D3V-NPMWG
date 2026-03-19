@@ -1,10 +1,10 @@
-# D3V-NPMWG — xGat3 + WireGuard VPN
+# D3V Gateway — Reverse Proxy + WireGuard VPN
 
-A powerful, all-in-one Docker container that combines **xGat3** (reverse proxy with SSL) and **WireGuard VPN** management in a single web interface.
+A lightweight all-in-one Docker deployment that combines reverse proxy management with SSL and **WireGuard VPN** in a single web interface.
 
 ## Features
 
-### xGat3
+### Gateway
 - Reverse proxy management with SSL (Let's Encrypt)
 - Proxy hosts, redirection hosts, streams, and 404 hosts
 - Access control lists and audit logging
@@ -29,24 +29,30 @@ A powerful, all-in-one Docker container that combines **xGat3** (reverse proxy w
 ## Quick Start
 
 ```bash
-curl -sSL https://src.d3v.ac/xtcnet/D3V-Server/raw/branch/master/install.sh -o install.sh
+curl -sSL https://src.d3v.ac/d3v/D3V-Server/raw/branch/master/install.sh -o install.sh
 chmod +x install.sh
 sudo ./install.sh
 ```
 
-**Menu options:**
-- `1` Install D3V-NPMWG
-- `2` Uninstall D3V-NPMWG
-- `3` Uninstall D3V-NPMWG + Docker (Purge)
+**Main menu:**
+- `1` Gateway
+- `2` Blog
+- `3` Forgejo
+- `4` Status / Logs / Health Check
+- `5` Exit
+
+**Gateway submenu:**
+- `1` Install Gateway
+- `2` Uninstall Gateway
+- `3` Uninstall Gateway + Docker (Purge)
 - `4` Reset Admin Password
-- `5` Update D3V-NPMWG
+- `5` Update Gateway
 - `6` Manage Custom Stream Ports
 - `7` Toggle Admin Port 81 (Block/Unblock)
-- `8` Forgejo → Install / Uninstall / Update / Install Runner / Uninstall Runner
 
 You can also run commands directly:
 ```bash
-sudo ./install.sh {install|uninstall|purge|reset|update|manage-ports|toggle-port|forgejo}
+sudo ./install.sh {gateway|gateway-install|gateway-uninstall|gateway-purge|gateway-reset|gateway-update|manage-ports|toggle-port|blog|blog-install|blog-update|blog-uninstall|forgejo|runner-update|ops}
 ```
 
 ---
@@ -56,7 +62,7 @@ sudo ./install.sh {install|uninstall|purge|reset|update|manage-ports|toggle-port
 ```yaml
 services:
   d3v-npmwg:
-    image: src.d3v.ac/xtcnet/d3v-server:latest
+    image: src.d3v.ac/d3v/d3v-server:latest
     container_name: d3v-npmwg
     restart: unless-stopped
     cap_add:
@@ -107,16 +113,16 @@ services:
 ## Building from Source
 
 ```bash
-git clone https://src.d3v.ac/xtcnet/D3V-Server.git
+git clone https://src.d3v.ac/d3v/D3V-Server.git
 cd D3V-Server
 
 cd frontend && yarn install && yarn locale-compile && yarn build && cd ..
-docker build -t d3v-npmwg -f docker/Dockerfile .
+docker build -t d3v-gateway -f docker/Dockerfile .
 ```
 
 ### CI/CD
 
-Pushes to `master` that touch `backend/`, `frontend/`, or `docker/` automatically build and push the Docker image to `src.d3v.ac/xtcnet/d3v-server:latest` via Forgejo Actions.
+Pushes to `master` that touch `backend/`, `frontend/`, or `docker/` automatically build and push the Docker image to `src.d3v.ac/d3v/d3v-server:latest` via Forgejo Actions.
 
 ---
 
@@ -129,7 +135,7 @@ Pushes to `master` that touch `backend/`, `frontend/`, or `docker/` automaticall
 
 ## Credits
 
-- [xGat3](https://github.com/NginxProxyManager/nginx-proxy-manager) — Original proxy manager
+- [Nginx Proxy Manager](https://github.com/NginxProxyManager/nginx-proxy-manager) — Original proxy manager
 - [wg-easy](https://github.com/wg-easy/wg-easy) — WireGuard management inspiration
 
 ## License

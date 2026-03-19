@@ -76,7 +76,7 @@ ENTRYPOINT [ "/init" ]
 
 LABEL org.label-schema.schema-version="1.0" \
 	org.label-schema.license="MIT" \
-	org.label-schema.name="d3v-npmwg" \
-	org.label-schema.description="xGat3 : xGat3 + WireGuard VPN Manager" \
-	org.label-schema.url="https://github.com/xtcnet/D3V-NPMWG" \
-	org.label-schema.cmd="docker run --rm -ti --cap-add=NET_ADMIN --cap-add=SYS_MODULE d3v-npmwg:latest"
+	org.label-schema.name="d3v-gateway" \
+	org.label-schema.description="D3V Gateway: Reverse Proxy + WireGuard VPN Manager" \
+	org.label-schema.url="https://src.d3v.ac/d3v/D3V-Server" \
+	org.label-schema.cmd="docker run --rm -ti --cap-add=NET_ADMIN --cap-add=SYS_MODULE src.d3v.ac/d3v/d3v-server:latest"
