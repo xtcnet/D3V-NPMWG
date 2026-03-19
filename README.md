@@ -24,6 +24,11 @@ A lightweight all-in-one Docker deployment that combines reverse proxy managemen
 - Accessible only via domain through NPM proxy
 - CI/CD via Forgejo Runner for automated Docker builds
 
+### Blog Starter
+- `blog-starter/` contains a ready-to-use Hugo + LoveIt starter
+- includes a Forgejo Actions workflow that deploys generated files to `/opt/blog/public`
+- intended to be used as the base of a separate blog repository
+
 ---
 
 ## Quick Start
