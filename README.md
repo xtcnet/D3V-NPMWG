@@ -28,6 +28,7 @@ A lightweight all-in-one Docker deployment that combines reverse proxy managemen
 - `blog-starter/` contains a ready-to-use Hugo + LoveIt starter
 - includes a Forgejo Actions workflow that deploys generated files to `/opt/blog/public`
 - intended to be used as the base of a separate blog repository
+- `install.sh blog-deploy-info` prints the deploy user and the secret values needed by Forgejo Actions
 
 ---
 

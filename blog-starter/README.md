@@ -74,7 +74,8 @@ The workflow expects these repository secrets:
 
 - Blog host installed from this repo's `install.sh`
 - `d3v-blog` container running
-- the deploy user can write to `/opt/blog/public`
+- a deploy user created by `install.sh blog-install` or `install.sh blog-update`
+- `install.sh blog-deploy-info` prints the exact secret values to paste into Forgejo
 - Nginx Proxy Manager forwards `blog.yourdomain.com` to `d3v-blog:80`
 
 ## Notes

@@ -62,7 +62,11 @@ jobs:
           test -n "$BLOG_DEPLOY_PORT"
           test -n "$BLOG_DEPLOY_USER"
           test -n "$BLOG_DEPLOY_PATH"
-          ssh -p "$BLOG_DEPLOY_PORT" "$BLOG_DEPLOY_USER@$BLOG_DEPLOY_HOST" "mkdir -p '$BLOG_DEPLOY_PATH/public'"
+          SSH_OPTS="-p $BLOG_DEPLOY_PORT"
+          if [ ! -f ~/.ssh/known_hosts ]; then
+            SSH_OPTS="$SSH_OPTS -o StrictHostKeyChecking=accept-new"
+          fi
+          ssh $SSH_OPTS "$BLOG_DEPLOY_USER@$BLOG_DEPLOY_HOST" "mkdir -p '$BLOG_DEPLOY_PATH/public'"
           rsync -az --delete \
-            -e "ssh -p $BLOG_DEPLOY_PORT" \
+            -e "ssh $SSH_OPTS" \
             public/ "$BLOG_DEPLOY_USER@$BLOG_DEPLOY_HOST:$BLOG_DEPLOY_PATH/public/"
