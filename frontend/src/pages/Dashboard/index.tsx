@@ -70,6 +70,42 @@ function getStateBadgeClass(state?: string): string {
 	}
 }
 
+function getFriendlyProcessLabel(command: string, serviceName: string): string {
+	const normalizedCommand = (command || "").toLowerCase();
+	const normalizedService = (serviceName || "").toLowerCase();
+
+	if (normalizedService === "gateway") {
+		if (normalizedCommand.includes("node") && normalizedCommand.includes("index.js")) {
+			return "Gateway Backend (Node.js)";
+		}
+		if (normalizedCommand.includes("nginx: master process")) {
+			return "Gateway Nginx Master";
+		}
+		if (normalizedCommand.includes("nginx: worker process")) {
+			return "Gateway Nginx Worker";
+		}
+	}
+
+	if (normalizedService === "blog" && normalizedCommand.includes("nginx")) {
+		return "Blog Nginx";
+	}
+
+	if (normalizedService === "forgejo") {
+		if (normalizedCommand.includes("forgejo web")) {
+			return "Forgejo Web";
+		}
+		if (normalizedCommand.includes("ssh")) {
+			return "Forgejo SSH";
+		}
+	}
+
+	if (normalizedService === "forgejo runner") {
+		return "Forgejo Runner";
+	}
+
+	return command || serviceName || "Unknown process";
+}
+
 const Dashboard = () => {
 	const { data: hostReport } = useHostReport();
 	const { data: systemResources } = useSystemResources();
@@ -399,9 +435,11 @@ const Dashboard = () => {
 													<td>
 														<div className="fw-bold text-truncate" title={process.command}>
 															<IconCpu size={14} className="me-1 text-muted" />
+															{getFriendlyProcessLabel(process.command, process.serviceName)}
+														</div>
+														<div className="text-muted small text-truncate" title={process.command}>
 															{process.command}
 														</div>
-														<div className="text-muted small">{process.user || "-"}</div>
 													</td>
 													<td>
 														<div>{process.serviceName}</div>
