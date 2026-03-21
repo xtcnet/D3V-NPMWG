@@ -421,6 +421,11 @@ do_install() {
     mkdir -p "$INSTALL_DIR"
     log_ok "Directory created."
 
+    # --- Copy install.sh to INSTALL_DIR for background updates ---
+    cp "$0" "${INSTALL_DIR}/install.sh"
+    chmod +x "${INSTALL_DIR}/install.sh"
+    log_ok "install.sh copied to ${INSTALL_DIR}."
+
     # --- Ensure shared network ---
     ensure_docker_network
 
@@ -602,6 +607,11 @@ do_update() {
     log_step "Pulling latest image..."
     $dc pull
     log_ok "Image pulled."
+
+    # --- Copy install.sh to INSTALL_DIR for background updates ---
+    cp "$0" "${INSTALL_DIR}/install.sh"
+    chmod +x "${INSTALL_DIR}/install.sh"
+    log_ok "install.sh copied to ${INSTALL_DIR}."
 
     log_step "Recreating containers..."
     $dc up -d
