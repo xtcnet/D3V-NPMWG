@@ -39,29 +39,21 @@ const internalRemoteVersion = {
 		};
 	},
 
-	fetchUrl: (url) => {
-		const agent = new ProxyAgent();
-		const headers = {
-			"User-Agent": `NginxProxyManager v${pjson.version}`,
-		};
-
-		return new Promise((resolve, reject) => {
-			logger.info(`Fetching ${url}`);
-			return https
-				.get(url, { agent, headers }, (res) => {
-					res.setEncoding("utf8");
-					let raw_data = "";
-					res.on("data", (chunk) => {
-						raw_data += chunk;
-					});
-					res.on("end", () => {
-						resolve(raw_data);
-					});
-				})
-				.on("error", (err) => {
-					reject(err);
-				});
-		});
+	fetchUrl: async (url) => {
+		logger.info(`Fetching ${url}`);
+		try {
+			const response = await fetch(url, {
+				headers: { "User-Agent": `D3V-Server v${pjson.version}` },
+				signal: AbortSignal.timeout(10000)
+			});
+			if (!response.ok) {
+				throw new Error(`HTTP error! status: ${response.status}`);
+			}
+			return await response.text();
+		} catch (err) {
+			logger.error(`Fetch API error: ${err.message}`);
+			throw err;
+		}
 	},
 
 	compareVersions: (current, latest) => {

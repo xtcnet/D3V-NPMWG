@@ -89,7 +89,7 @@ const internalWireguard = {
 			.orWhere("interface_id_2", iface.id);
 
 		for (const link of links) {
-			const peerIfaceId = link.interface_id_1 === iface.id ? link.interface_id_2 : link.interface_id_1;
+			const peerIfaceId = Number(link.interface_id_1) === Number(iface.id) ? link.interface_id_2 : link.interface_id_1;
 			const peerIface = await knex("wg_interface").where("id", peerIfaceId).first();
 			if (peerIface) {
 				basePostUp.push(`iptables -I FORWARD -i %i -o ${peerIface.name} -j ACCEPT`);
@@ -593,10 +593,10 @@ const internalWireguard = {
 		
 		// Insert new ones
 		for (const peerId of linkedServers) {
-			if (peerId !== Number(id)) {
+			if (Number(peerId) !== Number(id)) {
 				await knex("wg_server_link").insert({
-					interface_id_1: id,
-					interface_id_2: peerId
+					interface_id_1: Number(id),
+					interface_id_2: Number(peerId)
 				});
 			}
 		}
@@ -620,8 +620,8 @@ const internalWireguard = {
 
 		const result = [];
 		for (const i of ifaces) {
-			const links = allLinks.filter(l => l.interface_id_1 === i.id || l.interface_id_2 === i.id);
-			const client_count = allClients.filter(c => c.interface_id === i.id).length;
+			const links = allLinks.filter(l => Number(l.interface_id_1) === Number(i.id) || Number(l.interface_id_2) === Number(i.id));
+			const client_count = allClients.filter(c => Number(c.interface_id) === Number(i.id)).length;
             
 			let storage_usage_bytes = 0;
 			for (const c of allClients.filter(c => c.interface_id === i.id)) {
@@ -638,7 +638,7 @@ const internalWireguard = {
 				dns: i.dns,
 				host: i.host,
 				isolate_clients: i.isolate_clients,
-				linked_servers: links.map(l => l.interface_id_1 === i.id ? l.interface_id_2 : l.interface_id_1),
+				linked_servers: links.map(l => Number(l.interface_id_1) === Number(i.id) ? l.interface_id_2 : l.interface_id_1),
 				client_count,
 				storage_usage_bytes
 			});

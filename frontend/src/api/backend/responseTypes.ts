@@ -25,8 +25,8 @@ export interface LoginAsTokenResponse extends TokenResponse {
 export interface VersionCheckResponse {
 	current: string | null;
 	latest: string | null;
-	update_available: boolean;
-	update_requested?: boolean;
+	updateAvailable: boolean;
+	updateRequested?: boolean;
 	body?: string;
 }
 

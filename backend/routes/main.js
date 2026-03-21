@@ -40,6 +40,8 @@ router.get("/", async (_, res /*, next*/) => {
 			minor: Number.parseInt(version.shift(), 10),
 			revision: Number.parseInt(version.shift(), 10),
 		},
+		buildVersion: process.env.NPM_BUILD_VERSION || "V1.0.0",
+		buildDate: process.env.NPM_BUILD_DATE || "Unknown",
 	});
 });
 

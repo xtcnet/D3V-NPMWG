@@ -39,11 +39,11 @@ const UpdateServer = () => {
 							<div className="mb-3">
 								<strong>Phiên bản mới nhất:</strong> <span className="badge bg-blue ms-2">{data.latest || "Unknown"}</span>
 							</div>
-							{data.update_requested ? (
+							{data.updateRequested ? (
 								<div className="alert alert-info border-0">
 									<IconDownload className="me-2" /> Đang chờ tiến trình ngầm cập nhật hệ thống...
 								</div>
-							) : !data.update_available ? (
+							) : !data.updateAvailable ? (
 								<div className="alert alert-success border-0">
 									Máy chủ đang chạy phiên bản mới nhất.
 								</div>
