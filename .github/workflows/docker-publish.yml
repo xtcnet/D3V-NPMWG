@@ -8,6 +8,7 @@ on:
       - 'backend/**'
       - 'frontend/**'
       - 'docker/**'
+      - 'install.sh'
       - '.github/workflows/docker-publish.yml'
   pull_request:
     branches: [ "master" ]
@@ -15,6 +16,7 @@ on:
       - 'backend/**'
       - 'frontend/**'
       - 'docker/**'
+      - 'install.sh'
       - '.github/workflows/docker-publish.yml'
 
 env:
