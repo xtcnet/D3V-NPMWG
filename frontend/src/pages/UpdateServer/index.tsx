@@ -34,7 +34,7 @@ const UpdateServer = () => {
 					{data ? (
 						<>
 							<div className="mb-3">
-								<strong>Phiên bản hiện tại:</strong> <span className="badge bg-secondary ms-2">{data.current || "Unknown"}</span>
+								<strong>Phiên bản hiện tại:</strong> <span className="badge bg-secondary text-white ms-2">{data.current || "Unknown"}</span>
 							</div>
 							<div className="mb-3">
 								<strong>Phiên bản mới nhất:</strong> <span className="badge bg-blue ms-2">{data.latest || "Unknown"}</span>
