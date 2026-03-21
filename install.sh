@@ -675,9 +675,19 @@ EOF
     # Add to crontab if not already present
     # Filter out any existing entries for this script first to avoid duplicates
     local cron_job="* * * * * cd ${INSTALL_DIR} && ./update-monitor.sh >> ${INSTALL_DIR}/update.log 2>&1"
-    (crontab -l 2>/dev/null | grep -v "update-monitor.sh"; echo "$cron_job") | crontab -
+    local tmp_cron
+    tmp_cron=$(mktemp) || { log_err "Could not create temp file for crontab"; return; }
     
-    log_ok "Update monitor installed in crontab (1-minute interval)."
+    # Read existing crontab, filter out our script, add new job, and write back
+    crontab -l 2>/dev/null | grep -v "update-monitor.sh" > "$tmp_cron"
+    echo "$cron_job" >> "$tmp_cron"
+    
+    if crontab "$tmp_cron"; then
+        log_ok "Update monitor installed in crontab (1-minute interval)."
+    else
+        log_err "Failed to install crontab job. Please check permissions."
+    fi
+    rm -f "$tmp_cron"
 }
 
 # -----------------------------------------------------------
