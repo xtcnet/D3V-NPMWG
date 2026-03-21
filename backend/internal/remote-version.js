@@ -28,6 +28,9 @@ const internalRemoteVersion = {
 			debug(logger, "Using cached remote version result");
 		}
 
+		const version = pjson.version.split("-").shift().split(".");
+		const currentVersion = `v${version[0]}.${version[1]}.${version[2]}`;
+
 		const latestVersion = internalRemoteVersion.last_result.name || internalRemoteVersion.last_result.tag_name || currentVersion;
 		const updateAvailable = internalRemoteVersion.compareVersions(currentVersion, latestVersion);
 
