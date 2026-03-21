@@ -422,9 +422,11 @@ do_install() {
     log_ok "Directory created."
 
     # --- Copy install.sh to INSTALL_DIR for background updates ---
-    cp "$0" "${INSTALL_DIR}/install.sh"
-    chmod +x "${INSTALL_DIR}/install.sh"
-    log_ok "install.sh copied to ${INSTALL_DIR}."
+    if [ "$(readlink -f "$0")" != "$(readlink -f "${INSTALL_DIR}/install.sh")" ]; then
+        cp "$0" "${INSTALL_DIR}/install.sh"
+        chmod +x "${INSTALL_DIR}/install.sh"
+        log_ok "install.sh copied to ${INSTALL_DIR}."
+    fi
 
     # --- Ensure shared network ---
     ensure_docker_network
@@ -609,9 +611,11 @@ do_update() {
     log_ok "Image pulled."
 
     # --- Copy install.sh to INSTALL_DIR for background updates ---
-    cp "$0" "${INSTALL_DIR}/install.sh"
-    chmod +x "${INSTALL_DIR}/install.sh"
-    log_ok "install.sh copied to ${INSTALL_DIR}."
+    if [ "$(readlink -f "$0")" != "$(readlink -f "${INSTALL_DIR}/install.sh")" ]; then
+        cp "$0" "${INSTALL_DIR}/install.sh"
+        chmod +x "${INSTALL_DIR}/install.sh"
+        log_ok "install.sh copied to ${INSTALL_DIR}."
+    fi
 
     log_step "Recreating containers..."
     $dc up -d
