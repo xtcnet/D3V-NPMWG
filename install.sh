@@ -456,6 +456,7 @@ do_install() {
     log_step "Waiting for container to become healthy (10s)..."
     sleep 10
 
+    if docker ps --format '{{.Names}}' | grep -q "$CONTAINER_NAME"; then
         # --- Setup Update Monitor ---
         setup_update_monitor
 
