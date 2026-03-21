@@ -55,8 +55,9 @@ function getActiveNetworkStats(networkStats = []) {
 }
 
 async function getSystemSummary() {
-	const [cpuTotal, memData, networkStats, fsData] = await Promise.all([
+	const [cpuTotal, cpuInfo, memData, networkStats, fsData] = await Promise.all([
 		si.currentLoad(),
+		si.cpu(),
 		si.mem(),
 		si.networkStats("*"),
 		si.fsSize(),
@@ -69,6 +70,7 @@ async function getSystemSummary() {
 
 	return {
 		cpu: Math.round(cpuTotal.currentLoad),
+		cpuName: cpuInfo.brand || cpuInfo.manufacturer || `CPU Core(s)`,
 		memory: Math.round((memData.active / memData.total) * 100),
 		memoryTotal: memData.total,
 		memoryActive: memData.active,

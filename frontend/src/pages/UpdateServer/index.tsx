@@ -43,6 +43,10 @@ const UpdateServer = () => {
 								<div className="alert alert-info border-0">
 									<IconDownload className="me-2" /> Đang chờ tiến trình ngầm cập nhật hệ thống...
 								</div>
+							) : !data.update_available ? (
+								<div className="alert alert-success border-0">
+									Máy chủ đang chạy phiên bản mới nhất.
+								</div>
 							) : (
 								<button 
 									className="btn btn-primary"

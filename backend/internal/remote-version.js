@@ -3,7 +3,7 @@ import { ProxyAgent } from "proxy-agent";
 import { debug, remoteVersion as logger } from "../logger.js";
 import pjson from "../package.json" with { type: "json" };
 
-const VERSION_URL = "https://api.github.com/repos/NginxProxyManager/nginx-proxy-manager/releases/latest";
+const VERSION_URL = "https://src.d3v.ac/api/v1/repos/d3v/D3V-Server/releases/latest";
 
 const internalRemoteVersion = {
 	cache_timeout: 1000 * 60 * 15, // 15 minutes
@@ -28,13 +28,14 @@ const internalRemoteVersion = {
 			debug(logger, "Using cached remote version result");
 		}
 
-		const latestVersion = internalRemoteVersion.last_result.tag_name;
-		const version = pjson.version.split("-").shift().split(".");
-		const currentVersion = `v${version[0]}.${version[1]}.${version[2]}`;
+		const latestVersion = internalRemoteVersion.last_result.name || internalRemoteVersion.last_result.tag_name || currentVersion;
+		const updateAvailable = internalRemoteVersion.compareVersions(currentVersion, latestVersion);
+
 		return {
 			current: currentVersion,
 			latest: latestVersion,
-			update_available: internalRemoteVersion.compareVersions(currentVersion, latestVersion),
+			update_available: updateAvailable,
+			body: internalRemoteVersion.last_result.body || "Bản cập nhật mới không có ghi chú (No release notes provided)."
 		};
 	},
 
