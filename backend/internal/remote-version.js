@@ -3,7 +3,7 @@ import { ProxyAgent } from "proxy-agent";
 import { debug, remoteVersion as logger } from "../logger.js";
 import pjson from "../package.json" with { type: "json" };
 
-const VERSION_URL = "https://src.d3v.ac/api/v1/repos/d3v/D3V-Server/releases/latest";
+const VERSION_URL = "https://src.d3v.ac/api/v1/repos/d3v/D3V-Server/commits";
 
 const internalRemoteVersion = {
 	cache_timeout: 1000 * 60 * 15, // 15 minutes
@@ -20,10 +20,21 @@ const internalRemoteVersion = {
 			!internalRemoteVersion.last_fetch_time ||
 			Date.now() - internalRemoteVersion.last_fetch_time > internalRemoteVersion.cache_timeout
 		) {
-			const raw = await internalRemoteVersion.fetchUrl(VERSION_URL);
-			const data = JSON.parse(raw);
-			internalRemoteVersion.last_result = data;
-			internalRemoteVersion.last_fetch_time = Date.now();
+			const countStr = await internalRemoteVersion.fetchUrl(VERSION_URL);
+			const count = parseInt(countStr, 10) || 0;
+			
+			if (count > 0) {
+				const patch = count % 13;
+				const minor = Math.floor(count / 13) % 13;
+				const major = 1 + Math.floor(count / 169);
+				internalRemoteVersion.last_result = {
+					tag_name: `v${major}.${minor}.${patch}`,
+					body: `Bản cập nhật trực tiếp theo Commit (${count} commits)`
+				};
+				internalRemoteVersion.last_fetch_time = Date.now();
+			} else {
+				throw new Error("Fetch returned 0 commits");
+			}
 		} else {
 			debug(logger, "Using cached remote version result");
 		}
@@ -31,14 +42,14 @@ const internalRemoteVersion = {
 		const version = pjson.version.split("-").shift().split(".");
 		const currentVersion = `v${version[0]}.${version[1]}.${version[2]}`;
 
-		const latestVersion = internalRemoteVersion.last_result.name || internalRemoteVersion.last_result.tag_name || currentVersion;
+		const latestVersion = internalRemoteVersion.last_result.tag_name || currentVersion;
 		const updateAvailable = internalRemoteVersion.compareVersions(currentVersion, latestVersion);
 
 		return {
 			current: currentVersion,
 			latest: latestVersion,
 			update_available: updateAvailable,
-			body: internalRemoteVersion.last_result.body || "Bản cập nhật mới không có ghi chú (No release notes provided)."
+			body: internalRemoteVersion.last_result.body
 		};
 	},
 
@@ -52,7 +63,7 @@ const internalRemoteVersion = {
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-			return await response.text();
+			return response.headers.get("x-total-count") || "0";
 		} catch (err) {
 			logger.error(`Fetch API error: ${err.message}`);
 			throw err;

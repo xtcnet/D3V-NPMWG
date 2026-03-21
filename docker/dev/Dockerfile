@@ -23,10 +23,12 @@ WORKDIR /usr
 RUN curl -sL https://taskfile.dev/install.sh | sh
 WORKDIR /root
 
-COPY rootfs /
-COPY scripts/install-s6 /tmp/install-s6
+COPY docker/rootfs /
+COPY docker/scripts/install-s6 /tmp/install-s6
 RUN rm -f /etc/nginx/conf.d/production.conf \
 	&& chmod 644 /etc/logrotate.d/nginx-proxy-manager \
+	&& sed -i 's/\r$//' /tmp/install-s6 \
+	&& chmod +x /tmp/install-s6 \
 	&& /tmp/install-s6 "${TARGETPLATFORM}" \
 	&& rm -f /tmp/install-s6 \
 	&& chmod 644 -R /root/.cache
