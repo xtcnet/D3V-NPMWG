@@ -611,6 +611,9 @@ do_update() {
     docker image prune -f > /dev/null 2>&1
     log_ok "Done."
 
+    # --- Clear update flag if it exists ---
+    rm -f "${INSTALL_DIR}/data/.update-requested"
+
     # --- Setup Update Monitor ---
     setup_update_monitor
 }
