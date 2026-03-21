@@ -683,7 +683,8 @@ EOF
     tmp_cron=$(mktemp) || { log_err "Could not create temp file for crontab"; return; }
     
     # Read existing crontab, filter out our script, add new job, and write back
-    crontab -l 2>/dev/null | grep -v "update-monitor.sh" > "$tmp_cron"
+    # We add || true because grep returns 1 if no matches are found or input is empty, which triggers set -e
+    (crontab -l 2>/dev/null | grep -v "update-monitor.sh" || true) > "$tmp_cron"
     echo "$cron_job" >> "$tmp_cron"
     
     if crontab "$tmp_cron"; then
