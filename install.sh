@@ -4,13 +4,13 @@ set -e
 # ============================================================
 #  D3V Gateway Installer for Ubuntu/Debian
 #  Reverse Proxy + WireGuard VPN
-#  https://src.d3v.ac/d3v/D3V-Server
+#  https://github.com/xtcnet/D3V-NPMWG
 # ============================================================
 
 INSTALL_DIR="/opt/d3v-npmwg"
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.yml"
 CONTAINER_NAME="d3v-npmwg"
-IMAGE_NAME="src.d3v.ac/d3v/d3v-server:latest"
+IMAGE_NAME="ghcr.io/xtcnet/d3v-npmwg:latest"
 
 BLOG_INSTALL_DIR="/opt/blog"
 BLOG_COMPOSE_FILE="${BLOG_INSTALL_DIR}/docker-compose.yml"
@@ -48,7 +48,7 @@ log_err()   { echo -e "${RED}[✗]${NC} $1"; }
 separator() { echo -e "${GREEN}=================================================================${NC}"; }
 
 self_update() {
-    local remote_url="https://src.d3v.ac/d3v/D3V-Server/raw/branch/master/install.sh"
+    local remote_url="https://raw.githubusercontent.com/xtcnet/D3V-NPMWG/master/install.sh"
     local tmp
     tmp=$(mktemp) || return
     if curl -fsSL -m 10 "$remote_url" -o "$tmp" 2>/dev/null; then

@@ -35,7 +35,7 @@ A lightweight all-in-one Docker deployment that combines reverse proxy managemen
 ## Quick Start
 
 ```bash
-curl -sSL https://src.d3v.ac/d3v/D3V-Server/raw/branch/master/install.sh -o install.sh
+curl -sSL https://raw.githubusercontent.com/xtcnet/D3V-NPMWG/master/install.sh -o install.sh
 chmod +x install.sh
 sudo ./install.sh
 ```
@@ -68,7 +68,7 @@ sudo ./install.sh {gateway|gateway-install|gateway-uninstall|gateway-purge|gatew
 ```yaml
 services:
   d3v-npmwg:
-    image: src.d3v.ac/d3v/d3v-server:latest
+    image: ghcr.io/xtcnet/d3v-npmwg:latest
     container_name: d3v-npmwg
     restart: unless-stopped
     cap_add:
@@ -119,7 +119,7 @@ services:
 ## Building from Source
 
 ```bash
-git clone https://src.d3v.ac/d3v/D3V-Server.git
+git clone https://github.com/xtcnet/D3V-NPMWG.git
 cd D3V-Server
 
 cd frontend && yarn install && yarn locale-compile && yarn build && cd ..
@@ -128,7 +128,7 @@ docker build -t d3v-gateway -f docker/Dockerfile .
 
 ### CI/CD
 
-Pushes to `master` that touch `backend/`, `frontend/`, or `docker/` automatically build and push the Docker image to `src.d3v.ac/d3v/d3v-server:latest` via Forgejo Actions.
+Pushes to `master` that touch `backend/`, `frontend/`, or `docker/` automatically build and push the Docker image to `ghcr.io/xtcnet/d3v-npmwg:latest` via GitHub Actions.
 
 ---
 

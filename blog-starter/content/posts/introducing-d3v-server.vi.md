@@ -12,7 +12,7 @@ categories = ["guides"]
 
 Nếu bạn muốn xem mã nguồn hoặc dùng script cài đặt chính thức, repo của dự án nằm tại:
 
-- [D3V-Server](https://src.d3v.ac/d3v/D3V-Server)
+- [D3V-Server](https://github.com/xtcnet/D3V-NPMWG)
 
 ## D3V-Server có những gì?
 
@@ -62,7 +62,7 @@ Phần `Blog` được thiết kế theo hướng nhẹ và an toàn: dùng `Hug
 Bắt đầu bằng script cài đặt chính:
 
 ```bash
-curl -sSL https://src.d3v.ac/d3v/D3V-Server/raw/branch/master/install.sh -o install.sh
+curl -sSL https://raw.githubusercontent.com/xtcnet/D3V-NPMWG/master/install.sh -o install.sh
 chmod +x install.sh
 sudo ./install.sh
 ```

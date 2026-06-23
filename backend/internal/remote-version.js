@@ -3,7 +3,9 @@ import { ProxyAgent } from "proxy-agent";
 import { debug, remoteVersion as logger } from "../logger.js";
 import pjson from "../package.json" with { type: "json" };
 
-const VERSION_URL = "https://src.d3v.ac/api/v1/repos/d3v/D3V-Server/commits";
+// GitHub API: list commits one-per-page so the Link header's rel="last" page
+// number equals the total commit count (Forgejo exposed this via x-total-count).
+const VERSION_URL = "https://api.github.com/repos/xtcnet/D3V-NPMWG/commits?per_page=1&sha=master";
 
 const internalRemoteVersion = {
 	cache_timeout: 1000 * 60 * 15, // 15 minutes
@@ -72,13 +74,24 @@ const internalRemoteVersion = {
 		logger.info(`Fetching ${url}`);
 		try {
 			const response = await fetch(url, {
-				headers: { "User-Agent": `D3V-Server v${pjson.version}` },
+				headers: {
+					"User-Agent": `D3V-Server v${pjson.version}`,
+					Accept: "application/vnd.github+json"
+				},
 				signal: AbortSignal.timeout(30000) // Increase to 30s
 			});
 			if (!response.ok) {
 				throw new Error(`HTTP error! status: ${response.status}`);
 			}
-			return response.headers.get("x-total-count") || "0";
+			// GitHub paginates: with per_page=1 the last page number == total commits.
+			const link = response.headers.get("link");
+			const lastMatch = link && link.match(/[?&]page=(\d+)>;\s*rel="last"/);
+			if (lastMatch) {
+				return lastMatch[1];
+			}
+			// No Link header => repo has a single page (<=1 commit): count the items.
+			const commits = await response.json();
+			return String(Array.isArray(commits) ? commits.length : 0);
 		} catch (err) {
 			logger.error(`Fetch API error: ${err.message}`);
 			throw err;

@@ -12,7 +12,7 @@ categories = ["guides"]
 
 If you want to explore the source code or use the official installer, the main repository is here:
 
-- [D3V-Server](https://src.d3v.ac/d3v/D3V-Server)
+- [D3V-Server](https://github.com/xtcnet/D3V-NPMWG)
 
 ## What does D3V-Server include?
 
@@ -62,7 +62,7 @@ The `Blog` part is designed to stay lightweight and secure: it uses `Hugo` to bu
 Start with the main installer script:
 
 ```bash
-curl -sSL https://src.d3v.ac/d3v/D3V-Server/raw/branch/master/install.sh -o install.sh
+curl -sSL https://raw.githubusercontent.com/xtcnet/D3V-NPMWG/master/install.sh -o install.sh
 chmod +x install.sh
 sudo ./install.sh
 ```
